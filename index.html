@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Aposentadoria</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="page">
+    <header class="header">
+      <h1>Calculadora de Aposentadoria</h1>
+      <p class="header-sub">Projeção patrimonial com juros compostos</p>
+    </header>
+
+    <main class="layout">
+
+      <section class="card inputs-card">
+        <h2 class="section-title">Parâmetros</h2>
+
+        <div class="inputs-grid">
+          <div class="field">
+            <label for="inflacao">Inflação média anual</label>
+            <div class="input-wrap">
+              <input type="number" id="inflacao" value="6.85" step="0.1" min="0">
+              <span class="unit">% ao ano</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="custo">Custo de vida mensal atual</label>
+            <div class="input-wrap">
+              <span class="prefix">R$</span>
+              <input type="text" id="custo" value="10.000" inputmode="numeric">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="patrimonio">Patrimônio atual</label>
+            <div class="input-wrap">
+              <span class="prefix">R$</span>
+              <input type="text" id="patrimonio" value="0" inputmode="numeric">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="aporte">Aporte mensal</label>
+            <div class="input-wrap">
+              <span class="prefix">R$</span>
+              <input type="text" id="aporte" value="0" inputmode="numeric">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rendimento">Rendimento anual dos investimentos</label>
+            <div class="input-wrap">
+              <input type="number" id="rendimento" value="12" step="0.1" min="0">
+              <span class="unit">% ao ano</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="idade">Sua idade atual</label>
+            <div class="input-wrap">
+              <input type="number" id="idade" value="35" step="1" min="10" max="80">
+              <span class="unit">anos</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="idadeApos">Idade de aposentadoria</label>
+            <div class="input-wrap">
+              <input type="number" id="idadeApos" value="65" step="1" min="20" max="90">
+              <span class="unit">anos</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="retirada">Taxa de retirada na aposentadoria</label>
+            <div class="input-wrap">
+              <input type="number" id="retirada" value="4" step="0.1" min="0.1" max="20">
+              <span class="unit">% ao ano</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-section">
+
+        <div id="verdict" class="verdict">
+          <span id="verdict-icon" class="verdict-icon"></span>
+          <p id="verdict-text" class="verdict-text"></p>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric">
+            <p class="metric-label">Custo de vida corrigido</p>
+            <p id="res-custo" class="metric-value">—</p>
+            <p class="metric-sub">por mês na aposentadoria</p>
+          </div>
+          <div class="metric">
+            <p class="metric-label">Patrimônio acumulado</p>
+            <p id="res-patrimonio" class="metric-value">—</p>
+            <p class="metric-sub">na data da aposentadoria</p>
+          </div>
+          <div class="metric">
+            <p class="metric-label">Renda mensal sustentável</p>
+            <p id="res-renda" class="metric-value">—</p>
+            <p id="res-renda-sub" class="metric-sub">—</p>
+          </div>
+          <div class="metric">
+            <p class="metric-label">Patrimônio necessário</p>
+            <p id="res-necessario" class="metric-value">—</p>
+            <p class="metric-sub">para cobrir custo de vida</p>
+          </div>
+        </div>
+
+        <div class="info-strip">
+          <div class="info-item">
+            <strong id="info-anos">—</strong>
+            <span>anos de acumulação</span>
+          </div>
+          <div class="info-item">
+            <strong id="info-rendMensal">—</strong>
+            <span>rendimento mensal equiv.</span>
+          </div>
+          <div class="info-item">
+            <strong id="info-gap">—</strong>
+            <span>diferença renda vs custo</span>
+          </div>
+          <div class="info-item">
+            <strong id="info-real">—</strong>
+            <span>rendimento real (acima inflação)</span>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <h2 class="section-title">Evolução do patrimônio</h2>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot blue"></span>Patrimônio acumulado</span>
+            <span class="legend-item"><span class="legend-dot red"></span>Patrimônio necessário</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart"></canvas>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script src="calc.js"></script>
+</body>
+</html>
