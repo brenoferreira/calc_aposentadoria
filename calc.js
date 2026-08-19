@@ -77,6 +77,27 @@
     var rendimentoReal = ((1 + rendAa) / (1 + inflacaoAa) - 1) * 100;
     var rendMensalPct  = rendMensal * 100;  /* já em % */
 
+    /* Encontrar primeiro ano onde acumulado >= necessário */
+    var idadePossivel = null;
+    var patNecessarioPossivel = null;
+    for (var i = 0; i <= anos; i++) {
+      var m_i = i * 12;
+      var fator_i = Math.pow(1 + rendMensal, m_i);
+      var p_i;
+      if (rendMensal === 0) {
+        p_i = patAtual + aporteMensal * m_i;
+      } else {
+        p_i = patAtual * fator_i + aporteMensal * ((fator_i - 1) / rendMensal);
+      }
+      var custo_i = custoAtual * Math.pow(1 + inflacaoAa, i);
+      var necessario_i = (custo_i * 12) / taxaRetirada;
+      if (p_i >= necessario_i) {
+        idadePossivel = idade + i;
+        patNecessarioPossivel = necessario_i;
+        break;
+      }
+    }
+
     return {
       anos:         anos,
       meses:        meses,
@@ -95,6 +116,8 @@
       aporteMensal: aporteMensal,
       idade:        idade,
       idadeApos:    idadeApos,
+      idadePossivel:         idadePossivel,
+      patNecessarioPossivel: patNecessarioPossivel,
     };
   }
 
@@ -110,6 +133,11 @@
     /* Info strip */
     $id("info-anos").textContent      = r.anos + " anos";
     $id("info-rendMensal").textContent = fmtPct((Math.pow(1 + r.rendAa, 1/12) - 1) * 100, 3) + " a.m.";
+    if (r.idadePossivel !== null) {
+      $id("info-possivel").textContent = r.idadePossivel + " anos (" + fmtBRLCompact(r.patNecessarioPossivel) + ")";
+    } else {
+      $id("info-possivel").textContent = "Não atinge";
+    }
     var gapSign = r.gap >= 0 ? "+" : "";
     $id("info-gap").textContent       = gapSign + fmtBRL(r.gap) + "/mês";
     $id("info-real").textContent      = fmtPct(r.rendimentoReal, 2) + " a.a. real";
@@ -149,6 +177,7 @@
 
   /* ── Gráfico (Canvas 2D puro) ── */
   var ultimosDados = null;
+  var hoverIndex = null;
 
   function desenharGrafico(r) {
     /* Montar série anual */
@@ -267,6 +296,97 @@
     ctx.lineTo(padLeft, padTop + plotH);
     ctx.lineTo(padLeft + plotW, padTop + plotH);
     ctx.stroke();
+
+    /* Hover vertical line, intersection dots and tooltip */
+    if (hoverIndex !== null && hoverIndex >= 0 && hoverIndex < n) {
+      var hX = toX(hoverIndex);
+
+      // Vertical guide line
+      ctx.strokeStyle = "rgba(0,0,0,0.25)";
+      ctx.lineWidth   = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(hX, padTop);
+      ctx.lineTo(hX, padTop + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Intersection dots
+      var yNec = toY(d.necessario[hoverIndex]);
+      ctx.beginPath();
+      ctx.arc(hX, yNec, 6, 0, 2 * Math.PI);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = "#e24b4a";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      var yAcum = toY(d.acumulado[hoverIndex]);
+      ctx.beginPath();
+      ctx.arc(hX, yAcum, 6, 0, 2 * Math.PI);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = "#3266ad";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Tooltip positioning
+      var toolW = 180;
+      var toolH = 62;
+      var toolX = hX - toolW / 2;
+      if (toolX < padLeft + 4) toolX = padLeft + 4;
+      if (toolX + toolW > padLeft + plotW - 4) toolX = padLeft + plotW - 4;
+      var toolY = padTop + 8; // near top of plot area
+
+      // Draw tooltip container with flat rect and shadow
+      ctx.shadowColor = "rgba(0, 0, 0, 0.08)";
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 3;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.rect(toolX, toolY, toolW, toolH);
+      ctx.fill();
+
+      // Reset shadow
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.12)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Draw tooltip text
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+
+      ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#1a1a18";
+      ctx.fillText("Idade: " + d.labels[hoverIndex] + " anos", toolX + 10, toolY + 8);
+
+      ctx.font = "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      
+      // Blue legend dot
+      ctx.fillStyle = "#3266ad";
+      ctx.beginPath();
+      ctx.arc(toolX + 14, toolY + 28, 4, 0, 2 * Math.PI);
+      ctx.fill();
+
+      ctx.fillStyle = "#1a1a18";
+      ctx.fillText("Acumulado: " + fmtBRL(d.acumulado[hoverIndex]), toolX + 24, toolY + 24);
+
+      // Red legend dot
+      ctx.fillStyle = "#e24b4a";
+      ctx.beginPath();
+      ctx.arc(toolX + 14, toolY + 44, 4, 0, 2 * Math.PI);
+      ctx.fill();
+
+      ctx.fillStyle = "#1a1a18";
+      ctx.fillText("Necessário: " + fmtBRL(d.necessario[hoverIndex]), toolX + 24, toolY + 40);
+    }
   }
 
   function desenharSerie(ctx, serie, n, toX, toY, fillColor, strokeColor, dash) {
@@ -360,6 +480,44 @@
       });
     }
     $id(id).addEventListener("input", atualizar);
+  });
+
+  /* ── Interação com o Gráfico (Hover) ── */
+  var canvasEl = $id("chart");
+
+  canvasEl.addEventListener("mousemove", function (e) {
+    if (!ultimosDados) return;
+    var rect = canvasEl.getBoundingClientRect();
+    var mx = e.clientX - rect.left;
+
+    var padLeft   = 72;
+    var padRight  = 16;
+    var W         = rect.width;
+    var plotW     = W - padLeft - padRight;
+    var n         = ultimosDados.labels.length;
+
+    if (mx >= padLeft - 8 && mx <= padLeft + plotW + 8) {
+      var i = Math.round(((mx - padLeft) / plotW) * (n - 1));
+      if (i < 0) i = 0;
+      if (i >= n) i = n - 1;
+
+      if (i !== hoverIndex) {
+        hoverIndex = i;
+        renderizarCanvas();
+      }
+    } else {
+      if (hoverIndex !== null) {
+        hoverIndex = null;
+        renderizarCanvas();
+      }
+    }
+  });
+
+  canvasEl.addEventListener("mouseleave", function () {
+    if (hoverIndex !== null) {
+      hoverIndex = null;
+      renderizarCanvas();
+    }
   });
 
   atualizar();
