@@ -36,7 +36,7 @@
     var custoAtual   = num("custo");
     var patAtual     = num("patrimonio");
     var aporteMensal = num("aporte");
-    var rendAa       = num("rendimento") / 100;
+    var rendAnualPct = num("rendimento") / 100;
     var idade        = int("idade");
     var idadeApos    = int("idadeApos");
     var taxaRetirada = num("retirada")  / 100;
@@ -56,7 +56,7 @@
     /* 2. Patrimônio acumulado (aportes mensais + patrimônio inicial)
           FV = PV*(1+r)^n  +  PMT*[(1+r)^n - 1] / r
           onde r = rendimento mensal equivalente */
-    var rendMensal = Math.pow(1 + rendAa, 1 / 12) - 1;
+    var rendMensal = Math.pow(1 + rendAnualPct, 1 / 12) - 1;
     var fatorCrescimento = Math.pow(1 + rendMensal, meses);
     var patFinal;
     if (rendMensal === 0) {
@@ -74,7 +74,7 @@
 
     /* 5. Indicadores extras */
     var gap = rendaMensal - custoFuturo;
-    var rendimentoReal = ((1 + rendAa) / (1 + inflacaoAa) - 1) * 100;
+    var rendimentoReal = ((1 + rendAnualPct) / (1 + inflacaoAa) - 1) * 100;
     var rendMensalPct  = rendMensal * 100;  /* já em % */
 
     /* Encontrar primeiro ano onde acumulado >= necessário */
@@ -107,7 +107,7 @@
       rendaMensal:  rendaMensal,
       gap:          gap,
       rendimentoReal: rendimentoReal,
-      rendAa:       rendAa,
+      rendAa:       rendAnualPct,
       rendMensal:   rendMensal,
       taxaRetirada: taxaRetirada,
       inflacaoAa:   inflacaoAa,
