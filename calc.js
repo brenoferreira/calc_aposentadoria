@@ -68,6 +68,7 @@
 
     /* 3. Renda mensal sustentável (regra de retirada) */
     var rendaMensal = patFinal * taxaRetirada / 12;
+    var rendaMensalPresente = rendaMensal / Math.pow(1 + inflacaoAa, anos);
 
     /* 4. Patrimônio necessário para cobrir o custo de vida */
     var patNecessario = (custoFuturo * 12) / taxaRetirada;
@@ -105,6 +106,7 @@
       patFinal:     patFinal,
       patNecessario:patNecessario,
       rendaMensal:  rendaMensal,
+      rendaMensalPresente: rendaMensalPresente,
       gap:          gap,
       rendimentoReal: rendimentoReal,
       rendAa:       rendAnualPct,
@@ -128,7 +130,7 @@
     $id("res-custo-sub").textContent  = fmtBRL(r.custoAtual) + " corrigido pela inflação aos " + r.idadeApos + " anos";
     $id("res-patrimonio").textContent = fmtBRLCompact(r.patFinal);
     $id("res-renda").textContent      = fmtBRL(r.rendaMensal);
-    $id("res-renda-sub").textContent  = "regra dos " + fmtPct(r.taxaRetirada * 100, 1) + " ao ano";
+    $id("res-renda-sub").textContent  = "(equivalente a " + fmtBRL(r.rendaMensalPresente) + " no presente)";
     $id("res-necessario").textContent = fmtBRLCompact(r.patNecessario);
 
     /* Info strip */
