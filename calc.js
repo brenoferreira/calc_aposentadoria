@@ -125,6 +125,7 @@
   function renderizar(r) {
     /* Métricas */
     $id("res-custo").textContent      = fmtBRL(r.custoFuturo);
+    $id("res-custo-sub").textContent  = fmtBRL(r.custoAtual) + " corrigido pela inflação aos " + r.idadeApos + " anos";
     $id("res-patrimonio").textContent = fmtBRLCompact(r.patFinal);
     $id("res-renda").textContent      = fmtBRL(r.rendaMensal);
     $id("res-renda-sub").textContent  = "regra dos " + fmtPct(r.taxaRetirada * 100, 1) + " ao ano";
